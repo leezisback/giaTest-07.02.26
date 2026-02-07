@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div>
+      <h1 class="h1">Панель администратора</h1>
+      <div class="muted small">Фильтр, смена статуса, причина отказа(Обязательно).</div>
+    </div>
+  </div>
+
+  <form method="get" class="row" style="margin-top:12px;align-items:flex-end">
+    <div class="field" style="min-width:220px">
+      <label>Статус</label>
+      <select name="status">
+        <option value="">Все</option>
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if selected_status==st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="min-width:260px;flex:1">
+      <label>Поиск (ФИО / телефон / email / адрес)</label>
+      <input name="q" value="{{ q }}" placeholder="Иванов, или +7(999)">
+    </div>
+    <button class="btn" type="submit">Применить</button>
+    <a class="btn secondary" href="{{ url_for('admin_panel') }}">Сброс</a>
+  </form>
+
+  <div style="margin-top:12px;overflow:auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>ФИО</th>
+          <th>Контакты</th>
+          <th>Адрес</th>
+          <th>Услуга</th>
+          <th>Дата/время</th>
+          <th>Оплата</th>
+          <th>Статус</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td>{{ it['id'] }}</td>
+          <td>{{ it['fio'] }}</td>
+          <td class="small">
+            {{ it['phone'] }}<br>
+            {{ it['email'] }}
+          </td>
+          <td class="small">{{ it['address'] }}</td>
+          <td class="small">
+            {{ it['service'] }}
+            {% if it['other_service'] %}
+              <div class="muted small">{{ it['other_service_text'] }}</div>
+            {% endif %}
+          </td>
+          <td class="small">{{ it['desired_dt'] }}</td>
+          <td class="small">{{ it['payment_type'] }}</td>
+          <td>
+            {% set st = it['status'] %}
+            <span class="badge {{'new' if st=='новая заявка' else ('work' if st=='в работе' else ('done' if st=='выполнено' else 'cancel'))}}">
+              {{ st }}
+            </span>
+            {% if st=='отменено' and it['cancel_reason'] %}
+              <div class="muted small">Причина: {{ it['cancel_reason'] }}</div>
+            {% endif %}
+          </td>
+          <td style="min-width:220px">
+            <form method="post" action="{{ url_for('admin_update', req_id=it['id']) }}">
+              <div class="field" style="margin:0">
+                <select name="status">
+                  <option value="в работе">в работе</option>
+                  <option value="выполнено">выполнено</option>
+                  <option value="отменено">отменено</option>
+                </select>
+              </div>
+              <div class="field" style="margin:6px 0 0">
+                <input name="cancel_reason" placeholder="Причина (только если отменено)">
+              </div>
+              <button class="btn" type="submit" style="margin-top:6px">Обновить</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+ 
+  <div class="pager">
+    <div class="muted small">Страница {{ page }} из {{ total_pages if total_pages>0 else 1 }}</div>
+    <div class="nums">
+      {% if page>1 %}
+        <a class="pill" href="{{ url_for('admin_panel', status=selected_status, q=q, page=page-1) }}">Назад</a>
+      {% endif %}
+      {% if page<total_pages %}
+        <a class="pill" href="{{ url_for('admin_panel', status=selected_status, q=q, page=page+1) }}">Вперёд</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

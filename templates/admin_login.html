@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto">
+  <h1 class="h1">Вход администратора</h1>
+  <p class="muted small"></p>
+
+  <form method="post">
+    <div class="field">
+      <label>Логин</label>
+      <input name="login" value="{{ (values.get('login') if values else '') }}">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input type="password" name="password" value="">
+    </div>
+
+    <button class="btn" type="submit">Войти</button>
+  </form>
+</div>
+{% endblock %}

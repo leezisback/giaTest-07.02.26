@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <h1 class="h1">Авторизация</h1>
+    <p class="muted">Войдите, чтобы создать заявку и смотреть историю.</p>
+
+    <form method="post">
+      <div class="field">
+        <label>Логин</label>
+        <input name="login" value="{{ (values.get('login') if values else '') }}">
+        {% if errors and errors.get('login') %}<div class='err'>{{ errors.get('login') }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Пароль</label>
+        <input type="password" name="password" value="">
+        {% if errors and errors.get('password') %}<div class='err'>{{ errors.get('password') }}</div>{% endif %}
+      </div>
+
+      <div class="row">
+        <button class="btn" type="submit">Войти</button>
+        <a class="btn secondary" href="{{ url_for('register') }}">Нет аккаунта? Зарегистрируйтесь</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h1 class="h1">Акции и услуги</h1>
+    <div class="slider" data-slider>
+      <img data-slide class="active" src="{{ url_for('static', filename='img/slider/slide1.jpg') }}" alt="">
+      <img data-slide src="{{ url_for('static', filename='img/slider/slide2.jpg') }}" alt="">
+      <img data-slide src="{{ url_for('static', filename='img/slider/slide3.jpg') }}" alt="">
+      <div class="controls">
+        <button type="button" data-prev>&lt;</button>
+        <button type="button" data-next>&gt;</button>
+      </div>
+    </div>
+    <p class="muted small" style="margin-top:10px"></p>
+  </div>
+</div>
+{% endblock %}

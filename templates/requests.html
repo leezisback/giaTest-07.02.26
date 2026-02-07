@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <h1 class="h1">Новая заявка</h1>
+    <p class="muted small">Выберите услугу из списка. Если нет нужной услуги, отметьте «Иная услуга».</p>
+
+    <form method="post">
+      <div class="field">
+        <label>ФИО</label>
+        <input name="fio" value="{{ (values.get('fio') if values else session.get('user_fio','')) }}">
+        {% if errors and errors.get('fio') %}<div class='err'>{{ errors.get('fio') }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Телефон</label>
+        <input name="phone" placeholder="+7(999)-123-45-67" value="{{ (values.get('phone') if values else '') }}">
+        {% if errors and errors.get('phone') %}<div class='err'>{{ errors.get('phone') }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input name="email" value="{{ (values.get('email') if values else '') }}">
+        {% if errors and errors.get('email') %}<div class='err'>{{ errors.get('email') }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Адрес</label>
+        <input name="address" value="{{ (values.get('address') if values else '') }}">
+        {% if errors and errors.get('address') %}<div class='err'>{{ errors.get('address') }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Вид услуги</label>
+        <select name="service">
+          <option value="">-- выберите --</option>
+          {% for s in services %}
+            <option value="{{ s }}" {% if values and values.get('service')==s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        {% if errors and errors.get('service') %}<div class='err'>{{ errors.get('service') }}</div>{% endif %}
+
+        <div class="row" style="align-items:center;margin-top:6px">
+          <input type="checkbox" name="other_service" id="other_service" {% if values and values.get('other_service') %}checked{% endif %}>
+          <label for="other_service" style="margin:0;color:var(--text)">Иная услуга</label>
+        </div>
+
+        <div class="field" style="margin-top:6px">
+          <label>Описание иной услуги</label>
+          <input name="other_service_text" value="{{ (values.get('other_service_text') if values else '') }}" placeholder="Например: мойка окон на балконе...">
+          {% if errors and errors.get('service') %}<div class='err'>{{ errors.get('service') }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Желаемая дата и время</label>
+        <input type="datetime-local" name="desired_dt" value="{{ (values.get('desired_dt') if values else '') }}">
+        {% if errors and errors.get('desired_dt') %}<div class='err'>{{ errors.get('desired_dt') }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label>Тип оплаты</label>
+        <select name="payment_type">
+          <option value="">-- выберите --</option>
+          <option value="наличные" {% if values and values.get('payment_type')=='наличные' %}selected{% endif %}>наличные</option>
+          <option value="банковская карта" {% if values and values.get('payment_type')=='банковская карта' %}selected{% endif %}>банковская карта</option>
+        </select>
+        {% if errors and errors.get('payment_type') %}<div class='err'>{{ errors.get('payment_type') }}</div>{% endif %}
+      </div>
+
+      <button class="btn" type="submit">Отправить заявку</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h1 class="h1">История заявок</h1>
+    <div class="slider" data-slider style="margin-bottom:12px">
+      <img data-slide class="active" src="{{ url_for('static', filename='img/slider/slide1.jpg') }}" alt="">
+      <img data-slide src="{{ url_for('static', filename='img/slider/slide2.jpg') }}" alt="">
+      <img data-slide src="{{ url_for('static', filename='img/slider/slide3.jpg') }}" alt="">
+      <div class="controls">
+        <button type="button" data-prev>&lt;</button>
+        <button type="button" data-next>&gt;</button>
+      </div>
+    </div>
+
+    {% if not items %}
+      <p class="muted">Пока заявок нет. Самое время завести одну.</p>
+    {% else %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Услуга</th>
+            <th>Дата/время</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in items %}
+          <tr>
+            <td>{{ it['id'] }}</td>
+            <td>
+              {{ it['service'] }}
+              {% if it['other_service'] %}<div class="muted small">{{ it['other_service_text'] }}</div>{% endif %}
+            </td>
+            <td class="small">{{ it['desired_dt'] }}</td>
+            <td>
+              {% set st = it['status'] %}
+              <span class="badge {'new' if st=='новая заявка' else ('work' if st=='в работе' else ('done' if st=='выполнено' else 'cancel'))}">
+                {{ st }}
+              </span>
+              {% if st=='отменено' and it['cancel_reason'] %}
+                <div class="muted small">Причина: {{ it['cancel_reason'] }}</div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
